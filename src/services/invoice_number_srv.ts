@@ -88,7 +88,6 @@ export class InvoiceNumberService
     ids: string[],
     subject?: Subject,
     context?: CallContext,
-    bypassACS = false,
   ): Promise<InvoiceNumberListResponse> {
     ids = Array.from(new Set(ids)).filter(id => id);
     if (ids.length > 1000) {
@@ -115,33 +114,33 @@ export class InvoiceNumberService
       limit: ids.length,
       subject
     });
-    return await this.read(request, context);
+    return await this.read(request, context!);
   }
 
   @resolves_subject()
   @injects_meta_data()
   public override async create(
     request: InvoiceNumberList,
-    context: any
+    context?: CallContext,
   ): Promise<InvoiceNumberListResponse> {
-    return super.create(request, context);
+    return super.create(request, context!);
   }
 
   @resolves_subject()
   @injects_meta_data()
   public override async update(
     request: InvoiceNumberList,
-    context: any
+    context?: CallContext,
   ): Promise<InvoiceNumberListResponse> {
-    return super.update(request, context);
+    return super.update(request, context!);
   }
 
   @resolves_subject()
   @injects_meta_data()
   public override async upsert(
     request: InvoiceNumberList,
-    context: any
+    context?: CallContext,
   ): Promise<InvoiceNumberListResponse> {
-    return super.upsert(request, context);
+    return super.upsert(request, context!);
   }
 }

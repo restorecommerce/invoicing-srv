@@ -82,7 +82,7 @@ import {
   ResourceMap,
   ResolverMap,
   Resolved,
-} from '@restorecommerce/resource-base-interface/lib/experimental';
+} from '@restorecommerce/resource-base-interface/lib/experimental/index.js';
 
 export const DefaultUrns = {
   shop_default_bucket:                'urn:restorecommerce:shop:setting:invoice:bucket:default',        // [string]: overrides default bucket for file storage - default: cfg -> 'invoice'

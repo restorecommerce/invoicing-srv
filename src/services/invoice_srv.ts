@@ -128,7 +128,7 @@ import {
   ResourceAggregator,
   ResourceMap,
   AccessControlledServiceBaseOperationStatusCodes,
-} from '@restorecommerce/resource-base-interface/lib/experimental';
+} from '@restorecommerce/resource-base-interface/lib/experimental/index.js';
 import {
   type KnownUrns,
   type AggregatedInvoiceList,
@@ -230,7 +230,7 @@ export class InvoiceService
     request: InvoiceList & InvoiceIdList & DeleteRequest,
     context: any,
   ): Promise<ACSClientContext> {
-    const ids = request.ids ?? request.items?.map((item: any) => item.id);
+    const ids = request.ids ?? request.items?.map((item: any) => item.id) ?? [];
     const resources = await self.get(ids, request.subject, context);
     return {
       ...context,
@@ -370,7 +370,7 @@ export class InvoiceService
   ): Status {
     return {
       id,
-      code: Number.isInteger(status?.code) ? status.code : 500,
+      code: Number.isInteger(status?.code) ? status?.code : 500,
       message: status?.message?.replace(
         /\{error\}/g, error ?? 'undefined'
       ).replace(
@@ -403,7 +403,7 @@ export class InvoiceService
     id?: string,
   ): OperationStatus {
     return {
-      code: Number.isInteger(status?.code) ? status.code : 500,
+      code: Number.isInteger(status?.code) ? status?.code : 500,
       message: status?.message?.replace(
         /\{entity\}/g, entity ?? 'undefined'
       ).replace(
@@ -418,7 +418,7 @@ export class InvoiceService
     const smap = new Map<string, string>(
       settings?.flatMap(
         s => s?.settings?.map(
-          s => [s.id, s.value]
+          s => [s.id!, s.value!]
         ) ?? []
       ) ?? []
     );
@@ -427,7 +427,7 @@ export class InvoiceService
       ...Object.entries(this.urns).filter(
         ([key, value]) => smap.has(value)
       ).map(
-        ([key, value]) => ({ [key]: parseSetting(key, smap.get(value)) })
+        ([key, value]) => ({ [key]: parseSetting(key, smap.get(value)!) })
       )
     );
 
@@ -448,11 +448,11 @@ export class InvoiceService
     output ??= products;
     const ids = products?.all.filter(
       p => p.bundle
-    ).flatMap(
-      p => p.bundle.products.map(
+    ).map(
+      p => p.bundle?.products?.map(
         p => p.product_id
       )
-    );
+    ).flat();
 
     if (ids?.length) {
       const bundled_products = await this.aggregator.getByIds<Product>(
