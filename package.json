@@ -47,7 +47,7 @@
     "dev": "cross-env NODE_ENV=development node ./dist/start.cjs",
     "pretest": "eslint src --fix --ignore-pattern **/*.d.ts",
     "test": "vitest run",
-    "prebuild": "rimraf ./dist ./lib ./coverage",
+    "prebuild": "rimraf ./dist ./lib ./coverage ./output",
     "build": "node esbuild.mjs",
     "postbuild": "cp ./node_modules/@platformatic/wasm-utils/dist/native.wasm ./dist/",
     "prepare": "node -e \"try { require('husky').install() } catch (e) {}\""

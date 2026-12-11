@@ -25,7 +25,8 @@
         "decodedMsg.items.[0].templates.[0].body.data",
         "decodedMsg.items.[0].templates.[0].layout.data",
         "decodedMsg.items.[0].data.value.data",
-        "decodedMsg.items.[0].options.value.data"
+        "decodedMsg.items.[0].options.value.data",
+        "messages.items.[0].data"
       ]
     }
   },
