@@ -36,7 +36,7 @@ function harness() {
     status: { code: 200 }, payload: { pdf: { data: Buffer.from(sourcePdf) } },
   } }));
   const update = vi.fn(async (request: InvoiceList) => ({ operation_status: { code: 200 },
-    items: request.items.map(payload => ({ payload, status: { code: 200 } })),
+    items: request.items!.map(payload => ({ payload, status: { code: 200 } })),
   }));
   const templates = vi.fn(async () => []);
   const renderHtml = vi.fn(async () => {});
@@ -47,7 +47,7 @@ function harness() {
     operation_status_codes: InvoiceOperationStatusCodes,
     aggregate: vi.fn(async request => ({ ...fixture.records, items: request.items, settings: new Map() })),
     generateInvoiceNumbers: vi.fn(async (aggregation: { items: Invoice[] }) => {
-      aggregation.items.forEach((invoice, i) => { invoice.invoice_number = 'TEST-API-' + String(i + 1); });
+      aggregation.items!.forEach((invoice, i) => { invoice.invoice_number = 'TEST-API-' + String(i + 1); });
       return aggregation;
     }),
     loadDefaultTemplates: templates,
@@ -67,14 +67,14 @@ describe('Invoice Render export selection', () => {
   it.each([undefined, InvoiceExportFormat.PDF])('keeps ordinary PDF behavior for %s without e-invoice data', async (format) => {
     const h = harness();
     delete h.invoice.timestamp;
-    delete h.invoice.sections[0].positions[0].quantity_unit_code;
-    delete h.records.organizations.get('seller-1').vat_id;
+    delete h.invoice.sections![0].positions![0].quantity_unit_code;
+    delete h.records.organizations!.get('seller-1')!.vat_id;
     const generate = vi.spyOn(ElectronicInvoiceService.prototype, 'generate');
     const response = await h.service.render({ items: [h.invoice], export_format: format });
-    expect(response.operation_status.code).toBe(200);
+    expect(response.operation_status!.code).toBe(200);
     expect(h.stored).toHaveLength(1);
     expect(Array.from(h.stored[0].object)).toEqual(Array.from(sourcePdf));
-    expect(response.items[0].payload.documents[0].content_type).toBe('application/pdf');
+    expect(response.items![0].payload!.documents![0].content_type).toBe('application/pdf');
     expect(generate).not.toHaveBeenCalled();
   });
 
@@ -82,28 +82,28 @@ describe('Invoice Render export selection', () => {
     const h = harness();
     const generate = vi.spyOn(ElectronicInvoiceService.prototype, 'generate');
     const response = await h.service.render({ items: [h.invoice], export_format: InvoiceExportFormat.ZUGFERD_XML });
-    expect(response.operation_status.code).toBe(200);
+    expect(response.operation_status!.code).toBe(200);
     expect(h.stored).toHaveLength(1);
     expect(h.stored[0].options.content_type).toBe('application/xml');
     expect(new TextDecoder().decode(h.stored[0].object)).toContain('TEST-API-1');
-    expect(response.items[0].payload.documents[0].filename).toBe('TEST-API-1.xml');
+    expect(response.items![0].payload!.documents![0].filename).toBe('TEST-API-1.xml');
     expect(h.templates).not.toHaveBeenCalled();
     expect(h.renderHtml).not.toHaveBeenCalled();
     expect(h.renderPdf).not.toHaveBeenCalled();
     expect(generate).toHaveBeenCalledTimes(1);
     expect(h.update).toHaveBeenCalledTimes(1);
-    expect(h.emit).toHaveBeenCalledWith('invoiceRendered', response.items[0].payload);
+    expect(h.emit).toHaveBeenCalledWith('invoiceRendered', response.items![0].payload);
   });
 
   it('stores one hybrid PDF with invoice XML embedded', async () => {
     const h = harness();
     const generate = vi.spyOn(ElectronicInvoiceService.prototype, 'generate');
     const response = await h.service.render({ items: [h.invoice], export_format: InvoiceExportFormat.ZUGFERD_PDF });
-    expect(response.operation_status.code).toBe(200);
+    expect(response.operation_status!.code).toBe(200);
     expect(h.stored).toHaveLength(1);
     expect(h.stored[0].options.content_type).toBe('application/pdf');
     expect(new TextDecoder().decode(await extractInvoiceXml(h.stored[0].object))).toContain('TEST-API-1');
-    expect(response.items[0].payload.documents[0].filename).toBe('TEST-API-1.pdf');
+    expect(response.items![0].payload!.documents![0].filename).toBe('TEST-API-1.pdf');
     expect(generate).toHaveBeenCalledTimes(1);
   });
 
@@ -112,18 +112,18 @@ describe('Invoice Render export selection', () => {
     h.invoice.documents = [{ id: 'previous', filename: 'previous.pdf' }];
     const generate = vi.spyOn(ElectronicInvoiceService.prototype, 'generate');
     const response = await h.service.render({ items: [h.invoice], export_format: InvoiceExportFormat.ZUGFERD_BOTH });
-    expect(response.operation_status.code).toBe(200);
+    expect(response.operation_status!.code).toBe(200);
     expect(h.stored).toHaveLength(2);
     const [pdf, xml] = h.stored;
     expect(pdf.options.content_type).toBe('application/pdf');
     expect(xml.options.content_type).toBe('application/xml');
     expect(Array.from(xml.object)).toEqual(Array.from(await extractInvoiceXml(pdf.object)));
     expect(pdf.key.split('/').slice(0, -1)).toEqual(xml.key.split('/').slice(0, -1));
-    const documents = response.items[0].payload.documents;
+    const documents = response.items![0].payload!.documents;
     expect(documents).toHaveLength(3);
-    expect(documents[0].id).toBe('previous');
-    expect(new Set(documents.map(d => d.id)).size).toBe(3);
-    expect(documents.slice(1).map(d => d.bytes)).toEqual(h.stored.map(s => s.object.byteLength));
+    expect(documents![0].id).toBe('previous');
+    expect(new Set(documents!.map(d => d.id)).size).toBe(3);
+    expect(documents!.slice(1).map(d => d.bytes)).toEqual(h.stored.map(s => s.object.byteLength));
     expect(generate).toHaveBeenCalledTimes(1);
     expect(h.renderPdf).toHaveBeenCalledTimes(1);
   });
@@ -132,12 +132,12 @@ describe('Invoice Render export selection', () => {
     'returns missing-field errors for %s before rendering or storage', async format => {
       const h = harness();
       delete h.invoice.timestamp;
-      delete h.invoice.sections[0].positions[0].quantity_unit_code;
+      delete h.invoice.sections![0].positions![0].quantity_unit_code;
       const response = await h.service.render({ items: [h.invoice], export_format: format });
-      expect(response.operation_status.code).toBe(207);
-      expect(response.items[0].status.code).toBe(400);
-      expect(response.items[0].status.message).toContain('timestamp');
-      expect(response.items[0].status.message).toContain('quantity_unit_code');
+      expect(response.operation_status!.code).toBe(207);
+      expect(response.items![0].status!.code).toBe(400);
+      expect(response.items![0].status!.message).toContain('timestamp');
+      expect(response.items![0].status!.message).toContain('quantity_unit_code');
       expect(h.renderPdf).not.toHaveBeenCalled();
       expect(h.put).not.toHaveBeenCalled();
       expect(h.update).not.toHaveBeenCalled();
@@ -147,10 +147,10 @@ describe('Invoice Render export selection', () => {
 
   it('returns library code-list validation failures as caller errors', async () => {
     const h = harness();
-    h.invoice.sections[0].positions[0].quantity_unit_code = 'INVALID';
+    h.invoice.sections![0].positions![0].quantity_unit_code = 'INVALID';
     const response = await h.service.render({ items: [h.invoice], export_format: InvoiceExportFormat.ZUGFERD_XML });
-    expect(response.items[0].status.code).toBe(400);
-    expect(response.items[0].status.message).toContain('unitCode');
+    expect(response.items![0].status!.code).toBe(400);
+    expect(response.items![0].status!.message).toContain('unitCode');
     expect(h.put).not.toHaveBeenCalled();
     expect(h.update).not.toHaveBeenCalled();
   });
@@ -161,9 +161,9 @@ describe('Invoice Render export selection', () => {
     invalid.id = 'invalid';
     delete invalid.timestamp;
     const response = await h.service.render({ items: [h.invoice, invalid], export_format: InvoiceExportFormat.ZUGFERD_XML });
-    expect(response.operation_status.code).toBe(207);
-    expect(response.items.map(item => item.status.code)).toEqual([200, 400]);
-    expect(h.update.mock.calls[0][0].items.map((invoice: Invoice) => invoice.id)).toEqual([h.invoice.id]);
+    expect(response.operation_status!.code).toBe(207);
+    expect(response.items!.map(item => item.status!.code)).toEqual([200, 400]);
+    expect(h.update.mock.calls[0][0].items!.map((invoice: Invoice) => invoice.id)).toEqual([h.invoice.id]);
     expect(h.emit).toHaveBeenCalledTimes(1);
   });
 
@@ -172,8 +172,8 @@ describe('Invoice Render export selection', () => {
     h.put.mockImplementationOnce(async () => ({ operation_status: { code: 200 }, response: { status: { code: 200 }, payload: { key: 'first', url: '//first' } } }));
     h.put.mockImplementationOnce(async () => ({ operation_status: { code: 503, message: 'Storage unavailable' } }) as any);
     const response = await h.service.render({ items: [h.invoice], export_format: InvoiceExportFormat.ZUGFERD_BOTH });
-    expect(response.items[0].status.code).toBe(503);
-    expect(response.items[0].payload.documents ?? []).toHaveLength(0);
+    expect(response.items![0].status!.code).toBe(503);
+    expect(response.items![0].payload!.documents ?? []).toHaveLength(0);
     expect(h.update).not.toHaveBeenCalled();
     expect(h.emit).not.toHaveBeenCalled();
   });
@@ -181,7 +181,7 @@ describe('Invoice Render export selection', () => {
   it('rejects unknown export selections', async () => {
     const h = harness();
     const response = await h.service.render({ items: [h.invoice], export_format: InvoiceExportFormat.UNRECOGNIZED });
-    expect(response.operation_status.code).toBe(400);
+    expect(response.operation_status!.code).toBe(400);
     expect(h.put).not.toHaveBeenCalled();
   });
 });

@@ -16,7 +16,7 @@ describe('Invoice Render request compatibility', () => {
     const bytes = ClientInvoiceList.encode(request).finish();
 
     // Captured from the published 5.2.3 client before adding export_format.
-    expect(Array.from(bytes, (byte: Buffer) => byte!.toString('hex').padStart(2, '0')).join('')).toBe('0a080a066c65676163791001');
+    expect(Array.from(bytes, (byte) => byte!.toString(16).padStart(2, '0')).join('')).toBe('0a080a066c65676163791001');
     expect(ServerInvoiceList.decode(bytes)).toEqual({
       items: [{ id: 'legacy' }],
       total_count: 1,
