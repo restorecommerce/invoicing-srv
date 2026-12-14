@@ -28,18 +28,23 @@ function harness() {
   const put = vi.fn(async (stream) => {
     let object;
     for await (const chunk of stream) { stored.push(chunk); object = chunk; }
-    return { operation_status: { code: 200 }, response: {
-      status: { code: 200 }, payload: { key: object.key, url: '//' + object.bucket + '/' + object.key },
-    } };
+    return {
+      operation_status: { code: 200 }, response: {
+        status: { code: 200 }, payload: { key: object.key, url: '//' + object.bucket + '/' + object.key },
+      }
+    };
   });
-  const renderPdf = vi.fn(async () => ({ operation_status: { code: 200 }, combined: {
-    status: { code: 200 }, payload: { pdf: { data: Buffer.from(sourcePdf) } },
-  } }));
-  const update = vi.fn(async (request: InvoiceList) => ({ operation_status: { code: 200 },
+  const renderPdf = vi.fn(async () => ({
+    operation_status: { code: 200 }, combined: {
+      status: { code: 200 }, payload: { pdf: { data: Buffer.from(sourcePdf) } },
+    }
+  }));
+  const update = vi.fn(async (request: InvoiceList) => ({
+    operation_status: { code: 200 },
     items: request.items!.map(payload => ({ payload, status: { code: 200 } })),
   }));
   const templates = vi.fn(async () => []);
-  const renderHtml = vi.fn(async () => {});
+  const renderHtml = vi.fn(async () => { });
   const emit = vi.fn();
   const service = Object.assign(Object.create(InvoiceService.prototype), {
     logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },

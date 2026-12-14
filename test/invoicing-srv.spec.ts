@@ -24,7 +24,7 @@ import {
 import {
   ObjectServiceDefinition,
   ObjectServiceClient,
- } from '@restorecommerce/rc-grpc-clients/dist/generated/io/restorecommerce/ostorage.js';
+} from '@restorecommerce/rc-grpc-clients/dist/generated/io/restorecommerce/ostorage.js';
 import type { Subject } from '@restorecommerce/rc-grpc-clients/dist/generated/io/restorecommerce/auth.js';
 import type { TaxListResponse } from '@restorecommerce/rc-grpc-clients/dist/generated/io/restorecommerce/tax.js';
 import { rules } from './mocks.js';
@@ -73,26 +73,28 @@ const invoiceRenderedSemaphore = new Semaphore(0);
 async function readStoredDocument(url: string, subject?: Subject): Promise<Buffer> {
   const [bucket, ...key] = url.match(/[^/]+/g)!;
   const chunks: Buffer[] = [];
-  for await (const chunk of storage.get({ bucket, key: key.join('/'), download: true,
-    subject: cfg.get('authorization:techUser') ?? subject })) {
+  for await (const chunk of storage.get({
+    bucket, key: key.join('/'), download: true,
+    subject: cfg.get('authorization:techUser') ?? subject
+  })) {
     expect(chunk.response?.status?.code).toBe(200);
     chunks.push(Buffer.from(chunk.response!.payload!.object!));
   }
   return Buffer.concat(chunks);
 }
 
-const onInvoiceCreated = (msg: Invoice_, context?:any): void => {
+const onInvoiceCreated = (msg: Invoice_, context?: any): void => {
   should.exist(msg);
   invoiceCreatedSemaphore.release(1);
 };
 
-const onInvoiceRendered = (msg: Invoice_, context?:any): void => {
+const onInvoiceRendered = (msg: Invoice_, context?: any): void => {
   should(msg?.documents?.length).greaterThan(0);
   invoiceRenderedSemaphore.release(1);
 };
 
 beforeAll(
-  async function() {
+  async function () {
     mocking = await mockServices(cfg.get('client'));
     worker = await startWorker();
     events = await connectEvents();
@@ -123,7 +125,7 @@ beforeAll(
 );
 
 afterAll(
-  async function() {
+  async function () {
     await Promise.allSettled([
       client?.delete({
         collection: true,
@@ -146,8 +148,8 @@ afterAll(
   30000
 );
 
-describe('The Invoicing Service:', function() {
-  it('should start up "beforeAll"', function() {
+describe('The Invoicing Service:', function () {
+  it('should start up "beforeAll"', function () {
     should.exist(worker);
     should.exist(events);
     should.exist(topics);
@@ -155,11 +157,11 @@ describe('The Invoicing Service:', function() {
     logger.debug('Wait few seconds for system warm up...');
   });
 
-  describe('Core Functions:', function() {
+  describe('Core Functions:', function () {
     for (let [sample_name, sample] of Object.entries(samples.invoices.valid)) {
       it(
         `should create invoices using valid samples: ${sample_name}`,
-        async function() {
+        async function () {
           const response = await client.create(sample);
           logger.debug(response);
           should(
@@ -174,7 +176,7 @@ describe('The Invoicing Service:', function() {
 
       it(
         'should have received an invoice create event',
-        async function() {
+        async function () {
           await invoiceCreatedSemaphore.acquire(1);
         },
         5000
@@ -184,7 +186,7 @@ describe('The Invoicing Service:', function() {
     for (let [sample_name, sample] of Object.entries(samples.invoices.valid)) {
       it(
         `should render invoices using valid samples: ${sample_name}`,
-        async function() {
+        async function () {
           const response = await client.render(sample);
           should(
             response.operationStatus?.code
@@ -203,7 +205,7 @@ describe('The Invoicing Service:', function() {
 
       it(
         'should have received an invoice render event',
-        async function() {
+        async function () {
           await invoiceRenderedSemaphore.acquire(1);
         },
         5000
@@ -213,7 +215,7 @@ describe('The Invoicing Service:', function() {
     for (let [sample_name, sample] of Object.entries(samples.invoices.valid)) {
       it(
         `should send invoices using valid samples: ${sample_name}`,
-        async function() {
+        async function () {
           const response = await client.send({
             items: sample.items?.map(
               item => ({
@@ -239,7 +241,7 @@ describe('The Invoicing Service:', function() {
     for (let [sample_name, sample] of Object.entries(samples.invoices.valid)) {
       it(
         `should withdraw invoices using valid samples: ${sample_name}`,
-        async function() {
+        async function () {
           const response = await client.withdraw({
             items: sample.items?.map(
               item => ({
@@ -265,7 +267,7 @@ describe('The Invoicing Service:', function() {
     for (let [sample_name, sample] of Object.entries(samples.invoices.valid)) {
       it(
         `should delete invoices using valid samples: ${sample_name}`,
-        async function() {
+        async function () {
           const response = await client.delete({
             ids: sample.items?.map(item => item.id!),
             subject: sample.subject,
@@ -283,7 +285,7 @@ describe('The Invoicing Service:', function() {
     }
   });
 
-  describe('eInvoice Functions:', function() {
+  describe('eInvoice Functions:', function () {
     afterEach(() => vi.restoreAllMocks());
 
     for (const format of [InvoiceExportFormat.ZUGFERD_XML, InvoiceExportFormat.ZUGFERD_PDF, InvoiceExportFormat.ZUGFERD_BOTH]) {
@@ -307,8 +309,10 @@ describe('The Invoicing Service:', function() {
         for (const doc of documents!) {
           const [bucket, ...key] = doc.url!.match(/[^/]+/g) as any;
           const chunks: Buffer[] = [];
-          for await (const chunk of storage.get({ bucket, key: key.join('/'), download: true,
-            subject: cfg.get('authorization:techUser') ?? subject })) {
+          for await (const chunk of storage.get({
+            bucket, key: key.join('/'), download: true,
+            subject: cfg.get('authorization:techUser') ?? subject
+          })) {
             expect(chunk.response?.status?.code).toBe(200);
             chunks.push(Buffer.from(chunk.response!.payload!.object!));
           }
@@ -346,8 +350,10 @@ describe('The Invoicing Service:', function() {
         for (const doc of response.items![0].payload!.documents!) {
           const [bucket, ...key] = doc.url!.match(/[^/]+/g) as any;
           const chunks: Buffer[] = [];
-          for await (const chunk of storage.get({ bucket, key: key.join('/'), download: true,
-            subject: cfg.get('authorization:techUser') ?? subject })) {
+          for await (const chunk of storage.get({
+            bucket, key: key.join('/'), download: true,
+            subject: cfg.get('authorization:techUser') ?? subject
+          })) {
             expect(chunk.response?.status?.code).toBe(200);
             chunks.push(Buffer.from(chunk.response!.payload!.object!));
           }

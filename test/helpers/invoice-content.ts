@@ -18,7 +18,7 @@ export function xmlElement(parent: XMLBuilder, ...path: string[]): XMLBuilder {
   }, parent);
 }
 
-const xmlText = (parent: XMLBuilder, ...path: string[]) => xmlElement(parent, ...path).node.textContent.trim();
+const xmlText = (parent: XMLBuilder, ...path: string[]) => xmlElement(parent, ...path).node.textContent!.trim();
 
 /** Reads page text, rather than PDF metadata or the attached XML. */
 export async function visiblePdfPages(data: Uint8Array): Promise<string[]> {
@@ -59,7 +59,7 @@ export async function expectPdfInvoiceMatchesXml(
   const capture = (pattern: RegExp, field: string) => {
     const match = text.match(pattern);
     expect(match, 'Missing visible PDF ' + field + '\n' + text).not.toBeNull();
-    return match[1];
+    return match![1];
   };
   expect(text, 'PDF unresolved template placeholders').not.toMatch(/\{\{[^}]*\}\}/);
   pages.forEach((page, index) => {
@@ -76,7 +76,7 @@ export async function expectPdfInvoiceMatchesXml(
   const instructions = terms?.find(node => node.node.nodeName.split(':').at(-1) === 'Description');
   if (instructions) {
     expect(capture(/^Payment:\s+(.+)$/m, 'payment instructions'), 'PDF/XML payment instructions')
-      .toBe(instructions.node.textContent.trim().replace(/\s+/g, ' '));
+      .toBe(instructions.node.textContent!.trim().replace(/\s+/g, ' '));
   }
   expect(capture(/^Invoice Number\s+(\S+)$/m, 'invoice number'), 'PDF/XML invoice number')
     .toBe(xmlText(document, 'ID'));
@@ -91,7 +91,7 @@ export async function expectPdfInvoiceMatchesXml(
   const rows = table.trim().split('\n').filter(Boolean).map(row => {
     const match = row.match(/^\d+\s+(.+?)\s+(\d+)\s+(€[\d,]+\.\d{2})\s+(€[\d,]+\.\d{2})$/);
     expect(match, 'Cannot read visible PDF line: ' + row).not.toBeNull();
-    return { name: match[1], quantity: Number(match[2]), grossUnitPrice: money(match[3]), grossAmount: money(match[4]) };
+    return { name: match![1], quantity: Number(match![2]), grossUnitPrice: money(match![3]), grossAmount: money(match![4]) };
   });
   const xmlLines = transaction.filter(node => node.node.nodeName.split(':').at(-1) === 'IncludedSupplyChainTradeLineItem')
     .map(line => {
@@ -113,10 +113,12 @@ export async function expectPdfInvoiceMatchesXml(
   expect(money(capture(/^Net:\s+(€[\d,]+\.\d{2})$/m, 'net total')), 'PDF/XML net total')
     .toBe(money(xmlText(totals, 'TaxBasisTotalAmount')));
   const vats = [...text.matchAll(/^\+ VAT\s+(\d+(?:\.\d+)?)\s*%\s*:\s+(€[\d,]+\.\d{2})$/gm)]
-    .map(match => ({ rate: new Money(match[1]).toString(), amount: money(match[2]) }));
+    .map(match => ({ rate: new Money(match![1]).toString(), amount: money(match![2]) }));
   const xmlVats = settlement.filter(node => node.node.nodeName.split(':').at(-1) === 'ApplicableTradeTax')
-    .map(tax => ({ rate: new Money(xmlText(tax, 'RateApplicablePercent')).toString(),
-      amount: money(xmlText(tax, 'CalculatedAmount')) }));
+    .map(tax => ({
+      rate: new Money(xmlText(tax, 'RateApplicablePercent')).toString(),
+      amount: money(xmlText(tax, 'CalculatedAmount'))
+    }));
   expect(vats, 'PDF/XML VAT breakdown').toEqual(xmlVats);
   expect(vats.reduce((sum, vat) => sum.plus(vat.amount), new Money(0)).toFixed(2), 'PDF/XML VAT total')
     .toBe(money(xmlText(totals, 'TaxTotalAmount')));

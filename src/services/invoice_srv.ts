@@ -223,8 +223,7 @@ export type InvoiceOperationStatusCodes = OperationStatusCodes<typeof InvoiceOpe
 
 export class InvoiceService
   extends AccessControlledServiceBase<InvoiceListResponse, InvoiceList>
-  implements InvoiceServiceImplementation
-{
+  implements InvoiceServiceImplementation {
   protected static async ACSContextFactory(
     self: InvoiceService,
     request: InvoiceList & InvoiceIdList & DeleteRequest,
@@ -255,7 +254,7 @@ export class InvoiceService
   }
 
   protected readonly tech_user: Subject;
-  protected readonly awaits_render_result = new ResourceAwaitQueue<{id?: string, body?: string}[]>;
+  protected readonly awaits_render_result = new ResourceAwaitQueue<{ id?: string, body?: string }[]>;
   protected readonly pdf_rendering_service: Client<PdfRenderingServiceDefinition>;
   protected readonly notification_service: Client<NotificationReqServiceDefinition>;
   protected readonly ostorage_service: Client<ObjectServiceDefinition>;
@@ -434,7 +433,7 @@ export class InvoiceService
     sobj.shop_default_bucket ??= this.default_setting.shop_default_bucket;
     sobj.shop_html_bucket ??= sobj.shop_default_bucket;
     sobj.shop_pdf_bucket ??= sobj.shop_default_bucket;
-    
+
     return {
       ...this.default_setting,
       ...sobj,
@@ -1073,7 +1072,7 @@ export class InvoiceService
   }
 
   protected async loadDefaultTemplates(subject?: Subject, context?: CallContext) {
-    if(this.default_templates.length) {
+    if (this.default_templates.length) {
       return this.default_templates;
     }
 
@@ -1123,7 +1122,7 @@ export class InvoiceService
       const bucket = splits[0];
       const key = splits.slice(1).join('/');
       const buffer = new Array<Buffer>();
-      for await(const chunk of this.ostorage_service.get({
+      for await (const chunk of this.ostorage_service.get({
         bucket,
         key,
         download: true,
@@ -1194,7 +1193,7 @@ export class InvoiceService
     ).then(
       l10n => Object.assign(l10n, { _locale: locale })
     ) : undefined;
-  
+
     return l10n;
   }
 
@@ -1243,8 +1242,8 @@ export class InvoiceService
         );
       }
     }
-    
-    const bodies: RenderRequest_Template[][]  = await Promise.all(
+
+    const bodies: RenderRequest_Template[][] = await Promise.all(
       templates.map(
         async template => await Promise.all(template.bodies?.map(
           async (body, i) => ({
@@ -1309,7 +1308,7 @@ export class InvoiceService
     try {
       const exportFormat = request.export_format ?? InvoiceExportFormat.PDF;
       if (![InvoiceExportFormat.PDF, InvoiceExportFormat.ZUGFERD_XML,
-        InvoiceExportFormat.ZUGFERD_PDF, InvoiceExportFormat.ZUGFERD_BOTH].includes(exportFormat)) {
+      InvoiceExportFormat.ZUGFERD_PDF, InvoiceExportFormat.ZUGFERD_BOTH].includes(exportFormat)) {
         return { items: [], operation_status: { code: 400, message: 'Unknown invoice export_format' } };
       }
       if (!request.items?.length) {
@@ -1457,7 +1456,7 @@ export class InvoiceService
               item => response_map.set(item.payload?.id ?? item.status?.id, item)
             );
           }
-          
+
           items = Array.from(response_map.values());
           const operation_status = items.every(
             item => item.status?.code === 200
@@ -1569,7 +1568,7 @@ export class InvoiceService
                 this.tech_user ?? request.subject,
                 context,
               ).then(
-                payload => ({ 
+                payload => ({
                   payload,
                   status: this.createStatusCode(
                     item.id,
@@ -2041,7 +2040,7 @@ export class InvoiceService
     const attachments = await Promise.all(
       document_ids?.map(async (id) => {
         const doc = invoice.documents?.find(doc => doc.id === id);
-        
+
         if (!doc) {
           throw this.createStatusCode(
             invoice.id,

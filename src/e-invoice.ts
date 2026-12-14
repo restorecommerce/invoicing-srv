@@ -339,28 +339,34 @@ export function mapInvoiceToEInvoice(invoice: Invoice, records: InvoiceExportRec
       'cbc:DocumentCurrencyCode': currency,
       ...(invoicePeriod && { 'cac:InvoicePeriod': invoicePeriod }),
       ...(text(invoice.customer_order_number) && { 'cac:OrderReference': { 'cbc:ID': text(invoice.customer_order_number) } }),
-      ...(deliveryAddress && { 'cac:Delivery': {
-        'cac:DeliveryLocation': { 'cac:Address': deliveryAddress },
-        ...(deliveryName && { 'cac:DeliveryParty': { 'cac:PartyName': { 'cbc:Name': deliveryName } } }),
-      } }),
-      'cac:AccountingSupplierParty': { 'cac:Party': {
-        'cac:PostalAddress': sellerPostalAddress,
-        ...(taxIdentifiers.length && { 'cac:PartyTaxScheme': taxIdentifiers as [PARTYVATTAXIDENTIFIERS] | [PARTYVATTAXIDENTIFIERS, PARTYVATTAXIDENTIFIERS] }),
-        'cac:PartyLegalEntity': {
-          'cbc:RegistrationName': sellerName,
-          ...(text(seller?.registration) && { 'cbc:CompanyID': text(seller.registration) }),
-        },
-        ...(sellerContact && { 'cac:Contact': sellerContact }),
-      } },
-      'cac:AccountingCustomerParty': { 'cac:Party': {
-        'cac:PostalAddress': buyerPostalAddress,
-        ...(exportedBuyerVatId && { 'cac:PartyTaxScheme': { 'cbc:CompanyID': exportedBuyerVatId, 'cac:TaxScheme': { 'cbc:ID': 'VAT' } } }),
-        'cac:PartyLegalEntity': {
-          'cbc:RegistrationName': buyerName,
-          ...(text(buyer?.registration) && { 'cbc:CompanyID': text(buyer.registration) }),
-        },
-        ...(buyerContact && { 'cac:Contact': buyerContact }),
-      } },
+      ...(deliveryAddress && {
+        'cac:Delivery': {
+          'cac:DeliveryLocation': { 'cac:Address': deliveryAddress },
+          ...(deliveryName && { 'cac:DeliveryParty': { 'cac:PartyName': { 'cbc:Name': deliveryName } } }),
+        }
+      }),
+      'cac:AccountingSupplierParty': {
+        'cac:Party': {
+          'cac:PostalAddress': sellerPostalAddress,
+          ...(taxIdentifiers.length && { 'cac:PartyTaxScheme': taxIdentifiers as [PARTYVATTAXIDENTIFIERS] | [PARTYVATTAXIDENTIFIERS, PARTYVATTAXIDENTIFIERS] }),
+          'cac:PartyLegalEntity': {
+            'cbc:RegistrationName': sellerName,
+            ...(text(seller?.registration) && { 'cbc:CompanyID': text(seller.registration) }),
+          },
+          ...(sellerContact && { 'cac:Contact': sellerContact }),
+        }
+      },
+      'cac:AccountingCustomerParty': {
+        'cac:Party': {
+          'cac:PostalAddress': buyerPostalAddress,
+          ...(exportedBuyerVatId && { 'cac:PartyTaxScheme': { 'cbc:CompanyID': exportedBuyerVatId, 'cac:TaxScheme': { 'cbc:ID': 'VAT' } } }),
+          'cac:PartyLegalEntity': {
+            'cbc:RegistrationName': buyerName,
+            ...(text(buyer?.registration) && { 'cbc:CompanyID': text(buyer.registration) }),
+          },
+          ...(buyerContact && { 'cac:Contact': buyerContact }),
+        }
+      },
       ...(terms && { 'cac:PaymentTerms': { 'cbc:Note': terms } }),
       'cac:TaxTotal': [{ 'cbc:TaxAmount': totalVat.toFixed(2), 'cbc:TaxAmount@currencyID': currency, 'cac:TaxSubtotal': breakdown }],
       'cac:LegalMonetaryTotal': {
@@ -382,7 +388,7 @@ export function mapInvoiceToEInvoice(invoice: Invoice, records: InvoiceExportRec
 /** Generates standalone CII XML with the ZUGFeRD EN16931 guideline identifier. */
 export async function generateInvoiceXml(invoice: Invoice, records: InvoiceExportRecords): Promise<string> {
   const mapped = mapInvoiceToEInvoice(invoice, records);
-  const service = new InvoiceService({ log: () => {}, warn: () => {}, error: () => {} });
+  const service = new InvoiceService({ log: () => { }, warn: () => { }, error: () => { } });
   // CII emits the same invoice syntax used by ZUGFeRD, without requiring a PDF.
   const result = await service.generate(mapped, { format: 'CII', lang: 'en' });
   if (typeof result !== 'string') throw new Error('Invoice XML generation returned a non-XML result');

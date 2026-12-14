@@ -47,14 +47,18 @@ describe('Invoice XML mapping', () => {
 
   it('flattens sections with duplicate position IDs and groups mixed VAT rates', () => {
     const { invoice, records } = createEInvoiceFixture();
-    invoice.sections!.push({ id: '002', positions: [{
-      id: '001', manual_item: { name: 'Manual Service' }, quantity: 2, quantity_unit_code: 'HUR',
-      unit_price: { currency_id: 'EUR', regular_price: 10.70 },
-      amount: { currency_id: 'EUR', net: 20, gross: 21.40, vats: [{ tax_id: 'vat-7', vat: 1.40 }] },
-    }] });
-    invoice.total_amounts = [{ currency_id: 'EUR', net: 28.99, gross: 32.10, vats: [
-      { tax_id: 'vat-19', vat: 1.71 }, { tax_id: 'vat-7', vat: 1.40 },
-    ] }];
+    invoice.sections!.push({
+      id: '002', positions: [{
+        id: '001', manual_item: { name: 'Manual Service' }, quantity: 2, quantity_unit_code: 'HUR',
+        unit_price: { currency_id: 'EUR', regular_price: 10.70 },
+        amount: { currency_id: 'EUR', net: 20, gross: 21.40, vats: [{ tax_id: 'vat-7', vat: 1.40 }] },
+      }]
+    });
+    invoice.total_amounts = [{
+      currency_id: 'EUR', net: 28.99, gross: 32.10, vats: [
+        { tax_id: 'vat-19', vat: 1.71 }, { tax_id: 'vat-7', vat: 1.40 },
+      ]
+    }];
     const mapped = mapInvoiceToEInvoice(invoice, records)['ubl:Invoice'];
     expect(mapped['cac:InvoiceLine'].map(line => line['cbc:ID'])).toEqual(['1', '2']);
     expect(mapped['cac:InvoiceLine'][1]['cac:Price']['cbc:PriceAmount']).toBe('10');

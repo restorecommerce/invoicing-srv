@@ -25,8 +25,10 @@ export function createApiConsistencyInvoice(id: string): ClientInvoice {
     unitPrice: { currencyId: 'EUR', regularPrice: 5.95, sale: false },
     amount: { currencyId: 'EUR', net: 5, gross: 5.95, vats: [{ taxId: 'vat-19', vat: 0.95 }] },
   });
-  invoice.totalAmounts = [{ currencyId: 'EUR', net: 33.99, gross: 38.05,
-    vats: [{ taxId: 'vat-19', vat: 2.66 }, { taxId: 'vat-7', vat: 1.40 }] }];
+  invoice.totalAmounts = [{
+    currencyId: 'EUR', net: 33.99, gross: 38.05,
+    vats: [{ taxId: 'vat-19', vat: 2.66 }, { taxId: 'vat-7', vat: 1.40 }]
+  }];
   invoice.sections![0].amounts = structuredClone(invoice.totalAmounts);
   return invoice;
 }

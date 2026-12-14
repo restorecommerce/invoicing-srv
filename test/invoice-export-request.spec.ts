@@ -45,14 +45,19 @@ describe('Invoice Render request compatibility', () => {
   });
 
   it('transmits the optional e-invoice details without changing their values', () => {
-    const request = ClientInvoiceList.fromPartial({ items: [{
-      timestamp: new Date('2026-10-07T00:00:00Z'),
-      dueDate: new Date('2026-10-21T00:00:00Z'),
-      sellerVatId: 'DE123456789', sellerTaxRegistrationId: '123/456/78901',
-      sections: [{ positions: [{ quantityUnitCode: 'C62', vatCategoryCode: 'E',
-        vatExemptionReason: 'Exempt supply', vatExemptionReasonCode: 'VATEX-EU-132', netUnitPrice: 8.99,
-      }] }],
-    }] });
+    const request = ClientInvoiceList.fromPartial({
+      items: [{
+        timestamp: new Date('2026-10-07T00:00:00Z'),
+        dueDate: new Date('2026-10-21T00:00:00Z'),
+        sellerVatId: 'DE123456789', sellerTaxRegistrationId: '123/456/78901',
+        sections: [{
+          positions: [{
+            quantityUnitCode: 'C62', vatCategoryCode: 'E',
+            vatExemptionReason: 'Exempt supply', vatExemptionReasonCode: 'VATEX-EU-132', netUnitPrice: 8.99,
+          }]
+        }],
+      }]
+    });
     const server = ServerInvoiceList.decode(ClientInvoiceList.encode(request).finish());
     expect(server!.items![0]!.due_date).toEqual(request!.items![0]!.dueDate);
     expect(server!.items![0]!.seller_vat_id).toBe('DE123456789');

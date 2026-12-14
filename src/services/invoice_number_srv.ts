@@ -52,8 +52,7 @@ export interface InvoiceNumberListResponse {
 
 @access_controlled_service
 export class InvoiceNumberService
-  extends ServiceBase<InvoiceNumberListResponse, InvoiceNumberList>
-{
+  extends ServiceBase<InvoiceNumberListResponse, InvoiceNumberList> {
   override get operationStatusCodes(): AccessControlledServiceBaseOperationStatusCodes {
     return super.operationStatusCodes;
   }
