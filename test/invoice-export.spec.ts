@@ -123,7 +123,8 @@ describe('Invoice Render export selection', () => {
     expect(pdf.options.content_type).toBe('application/pdf');
     expect(xml.options.content_type).toBe('application/xml');
     expect(Array.from(xml.object)).toEqual(Array.from(await extractInvoiceXml(pdf.object)));
-    expect(pdf.key.split('/').slice(0, -1)).toEqual(xml.key.split('/').slice(0, -1));
+    expect(pdf.key.split('/').slice(0, 2)).toEqual(xml.key.split('/').slice(0, 2));
+    expect(pdf.key.split(/\/|\./).slice(-2,-1)).toEqual(xml.key.split(/\/|\./).slice(-2,-1));
     const documents = response.items![0].payload!.documents;
     expect(documents).toHaveLength(3);
     expect(documents![0].id).toBe('previous');

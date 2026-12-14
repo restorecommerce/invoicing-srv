@@ -1650,7 +1650,6 @@ export class InvoiceService
     const buffer = Buffer.from(body);
     const stream = Readable.from(buffer);
     try {
-      const secret = makeID();
       const document_id = makeID();
       const transformer = new Transform({
         objectMode: true,
@@ -1661,7 +1660,6 @@ export class InvoiceService
               invoice.shop_id,
               invoice.id,
               document_id,
-              secret,
               `${invoice.invoice_number}.html`
             ].join(setting.shop_bucket_key_delimiter),
             object: chunk,
@@ -1737,13 +1735,11 @@ export class InvoiceService
   ) {
     const stream = Readable.from(buffer);
     try {
-      const secret = makeID();
       const document_id = makeID();
       const key = [
         invoice.shop_id,
         invoice.id,
         document_id,
-        secret,
         `${invoice.invoice_number}.pdf`
       ].join(setting.shop_bucket_key_delimiter);
       const transformer = new Transform({
@@ -1832,14 +1828,12 @@ export class InvoiceService
     // Publish document descriptors only after every requested file has been stored.
     const result: Invoice = { ...invoice, documents: [...(invoice.documents ?? [])] };
     for (const file of files) {
-      const secret = makeID();
       const documentId = makeID();
       const filename = `${invoice.invoice_number}.${file.extension}`;
       const key = [
         invoice.shop_id,
         invoice.id,
         documentId,
-        secret,
         filename
       ].join(setting.shop_bucket_key_delimiter);
       const buffer = Buffer.from(file.data);
@@ -1899,14 +1893,12 @@ export class InvoiceService
         );
       }
 
-      const secret = makeID();
       const document_id = makeID();
       const bucket = setting.shop_pdf_bucket;
       const key = [
         invoice.shop_id,
         invoice.id,
         document_id,
-        secret,
         `${invoice.invoice_number}.pdf`
       ].join(setting.shop_bucket_key_delimiter);
       await this.pdf_rendering_service.render({
